@@ -1,0 +1,267 @@
+# E-Commerce Order Management API — ready-made requests for the VS Code "REST Client" extension
+#
+# How to use:
+#   1. Install the "REST Client" extension in VS Code (search for it in Extensions).
+#   2. Start the API (npm start in the project folder).
+#   3. Click "Send Request" above any request below. Read the response in the panel that opens.
+#   4. Run the login request(s) near the top FIRST — every later request reuses their tokens.
+#
+# Requests marked "expect: 4xx" are examples of requests that are SUPPOSED to be refused.
+
+@base = http://localhost:3000/api
+
+### Log in as the admin (created by npm run seed-admin)
+# @name adminLogin
+POST {{base}}/auth?action=login
+Content-Type: application/json
+
+{ "username": "admin", "password": "Admin@12345" }
+
+### Create a customer account (run once — change the name if you run it again)
+POST {{base}}/auth?action=register
+Content-Type: application/json
+
+{"username": "customer1", "email": "customer1@example.com", "password": "password123"}
+
+### Log in as that customer
+# @name userLogin
+POST {{base}}/auth?action=login
+Content-Type: application/json
+
+{"username": "customer1", "password": "password123"}
+
+
+### ======== Public: products ========
+
+### List categories
+GET {{base}}/categories
+
+### List products (paginated)
+GET {{base}}/products
+
+### Search by name
+GET {{base}}/products?name=mouse
+
+### Filter by category
+GET {{base}}/products?category=Electronics
+
+### Filter by price range
+GET {{base}}/products?min_price=10&max_price=50
+
+### Sort by price
+GET {{base}}/products?sort_by=price
+
+### One product (note stock_quantity)
+GET {{base}}/products?id=1
+
+
+### ======== Your profile ========
+
+### View your profile
+GET {{base}}/auth?action=profile
+Authorization: Bearer {{userLogin.response.body.token}}
+
+### Profile without a token is refused
+# expect: 401
+GET {{base}}/auth?action=profile
+
+
+### ======== Orders (user) ========
+
+### Place an order with two products
+# @name order1
+POST {{base}}/orders
+Authorization: Bearer {{userLogin.response.body.token}}
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "product_id": 1,
+      "quantity": 2
+    },
+    {
+      "product_id": 3,
+      "quantity": 1
+    }
+  ]
+}
+
+### Asking for more than the stock is refused (nothing is deducted)
+# expect: 400
+POST {{base}}/orders
+Authorization: Bearer {{userLogin.response.body.token}}
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "product_id": 1,
+      "quantity": 1
+    },
+    {
+      "product_id": 2,
+      "quantity": 9999
+    }
+  ]
+}
+
+### Your orders
+GET {{base}}/orders
+Authorization: Bearer {{userLogin.response.body.token}}
+
+### One order with its line items
+GET {{base}}/orders?id={{order1.response.body.id}}
+Authorization: Bearer {{userLogin.response.body.token}}
+
+### Cancel it (stock is restored)
+PUT {{base}}/orders?id={{order1.response.body.id}}&action=cancel
+Authorization: Bearer {{userLogin.response.body.token}}
+
+### Place another order
+# @name order2
+POST {{base}}/orders
+Authorization: Bearer {{userLogin.response.body.token}}
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "product_id": 4,
+      "quantity": 1
+    }
+  ]
+}
+
+
+### ======== Admin: orders ========
+
+### All orders
+GET {{base}}/orders
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### Mark the second order shipped
+PUT {{base}}/orders?id={{order2.response.body.id}}&action=update-status
+Authorization: Bearer {{adminLogin.response.body.token}}
+Content-Type: application/json
+
+{
+  "status": "shipped"
+}
+
+### The customer can no longer cancel it
+# expect: 400
+PUT {{base}}/orders?id={{order2.response.body.id}}&action=cancel
+Authorization: Bearer {{userLogin.response.body.token}}
+
+### A customer cannot change an order's status
+# expect: 403
+PUT {{base}}/orders?id={{order2.response.body.id}}&action=update-status
+Authorization: Bearer {{userLogin.response.body.token}}
+Content-Type: application/json
+
+{
+  "status": "delivered"
+}
+
+
+### ======== Admin: categories and products ========
+
+### Add a category
+# @name newCat
+POST {{base}}/categories
+Authorization: Bearer {{adminLogin.response.body.token}}
+Content-Type: application/json
+
+{
+  "category_name": "Toys"
+}
+
+### Add a product
+# @name newProd
+POST {{base}}/products
+Authorization: Bearer {{adminLogin.response.body.token}}
+Content-Type: application/json
+
+{
+  "product_name": "Test Product",
+  "description": "A test",
+  "price": 9.99,
+  "stock_quantity": 20,
+  "category_id": "{{newCat.response.body.id}}"
+}
+
+### Edit it
+PUT {{base}}/products?id={{newProd.response.body.id}}
+Authorization: Bearer {{adminLogin.response.body.token}}
+Content-Type: application/json
+
+{
+  "product_name": "Test Product (edited)",
+  "description": "Edited",
+  "price": 11.5,
+  "stock_quantity": 15,
+  "category_id": "{{newCat.response.body.id}}"
+}
+
+### Delete it
+DELETE {{base}}/products?id={{newProd.response.body.id}}
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+
+### ======== Admin: user management ========
+
+### List users (the admin account is never included)
+GET {{base}}/users
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### View one user
+GET {{base}}/users?id={{userLogin.response.body.user.id}}
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### Suspend that user
+PUT {{base}}/users?id={{userLogin.response.body.user.id}}&action=suspend
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### Reactivate that user
+PUT {{base}}/users?id={{userLogin.response.body.user.id}}&action=activate
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### A normal user cannot list users
+# expect: 403
+GET {{base}}/users
+Authorization: Bearer {{userLogin.response.body.token}}
+
+
+### ======== Statistics (admin only) ========
+
+### Site statistics
+GET {{base}}/statistics
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### A normal user cannot read statistics
+# expect: 403
+GET {{base}}/statistics
+Authorization: Bearer {{userLogin.response.body.token}}
+
+
+### ======== Your own account ========
+
+### Change your password
+PUT {{base}}/auth?action=change-password
+Authorization: Bearer {{userLogin.response.body.token}}
+Content-Type: application/json
+
+{
+  "current_password": "password123",
+  "new_password": "newpassword1"
+}
+
+### Log out (the token stops working afterwards)
+POST {{base}}/auth?action=logout
+Authorization: Bearer {{userLogin.response.body.token}}
+
+### The old token is now rejected
+# expect: 401
+GET {{base}}/auth?action=profile
+Authorization: Bearer {{userLogin.response.body.token}}
