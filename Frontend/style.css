@@ -195,3 +195,139 @@ p {
 .btn-block {
     width: 100%;
 }
+
+.form-group{
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: white;
+    outline: none;
+    transition: var(--transition);
+}
+
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(23, 76, 60, 0.10);
+}
+
+.form-control::placeholder {
+    color: #A0AAA2;
+}
+
+/* Navigation Bar */
+
+.navbar{
+    background-color: white;
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.navbar-container{
+    width: min(92%, var(--container-width));
+    min-height: 100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.nav-links{
+    display: flex;
+    align-items: center;
+    gap: 35px;
+}
+
+.nav-links:hover{
+    color: var(--primary-color);
+}
+
+.nav-action{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.nav-link {
+    font-size: 17px;
+    color: var(--text-color);
+    transition: var(--transition);
+}
+
+.nav-link.active {
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
+.nav-actions .search-box {
+    width: 290px;
+    height: 55px;
+}
+
+.search-box{
+    display: flex;
+    align-items: center;
+    background-color: #f4f6f3;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 5px 12px;
+}
+
+.search-box input{
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 9px;
+    width: 100%;
+}
+
+.nav-actions .search-box button {
+    background: transparent;
+    color: var(--primary-color);
+    padding: 5px;
+}
+
+.cart-icon {
+    position: relative;
+    font-size: 22px;
+    color: var(--primary-color);
+    padding: 8px;
+}
+
+.cart-count {
+    position: absolute;
+    top: -2px;
+    right: -3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: var(--secondary-color);
+    color: #202923;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.logo{
+    width: 150px;
+    height: auto;
+    max-height: 80px;
+    object-fit: contain;
+    display: block;
+}
